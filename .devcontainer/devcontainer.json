@@ -1,0 +1,32 @@
+// .devcontainer/devcontainer.json
+{
+    "name": "Headful Puppeteer with VNC",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    
+    // Forward the VNC and noVNC ports from the container to your local machine
+    "forwardPorts": [5900, 6901],
+
+    // Start Xvfb, VNC, and Puppeteer automatically after the container is created
+    // This command executes our custom launch script
+    "postCreateCommand": "bash ./launch-vnc.sh",
+
+    // Set the default browser to open automatically on port 6901 (noVNC web client)
+    "portsAttributes": {
+        "6901": {
+            "label": "noVNC (Remote Browser View)",
+            "onAutoForward": "openBrowser"
+        }
+    },
+
+    // Install recommended VS Code extensions
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "esbenp.prettier-vscode",
+                "dbaeumer.vscode-eslint"
+            ]
+        }
+    }
+}
