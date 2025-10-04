@@ -1,11 +1,11 @@
-# Start from a Node.js base image (or a minimal image with tools like Alpine)
+# .devcontainer/Dockerfile
+
 FROM node:20-alpine
 
 # Set the working directory
 WORKDIR /app
 
-# Install dependencies for Chrome, Xvfb, and VNC
-# Note: This is an extensive list for a graphical environment
+# Install dependencies for Chrome, Xvfb, VNC, and fonts
 RUN apk update && apk add --no-cache \
     chromium \
     nss \
@@ -19,24 +19,28 @@ RUN apk update && apk add --no-cache \
     novnc \
     bash \
     tini \
-    # Install fonts required by Chrome
-    font-dejavu
+    # Ensure system libraries for Chrome are installed (often handled by the packages above, but good to be thorough)
+    libstdc++ \
+    && rm -rf /var/cache/apk/*
 
 # Set environment variables for the virtual display
 ENV DISPLAY=:99.0
 
-# Install Puppeteer and a small script to manage the services
+# Install Puppeteer-core
 COPY package.json .
 RUN npm install
 
-COPY . .
-
-# The entrypoint is 'tini' to handle signals correctly with multiple processes
-ENTRYPOINT ["/sbin/tini", "--"]
-
-# The default command runs the VNC launch script
-# It starts Xvfb, the VNC server, and your main node script (which runs Puppeteer)
-CMD ["./launch-vnc.sh"]
+# Copy project files
+COPY puppeteer-script.js .
+COPY launch-vnc.sh .
+RUN chmod +x launch-vnc.sh
 
 # Expose ports for VNC (5900) and noVNC/websockify (6901)
 EXPOSE 5900 6901
+
+# Overriding the entrypoint for better process management inside dev container
+ENTRYPOINT ["/sbin/tini", "-g", "--"]
+
+# Use a command that just keeps the container running indefinitely
+# The VNC/Puppeteer startup will be handled by a VS Code postCreateCommand
+CMD ["sleep", "infinity"]
