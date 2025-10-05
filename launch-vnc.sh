@@ -22,8 +22,10 @@ sleep 2
 websockify -D --web /usr/share/novnc 6901 127.0.0.1:5900
 
 # --- 4. Launch your Puppeteer script ---
-# Launch Chrome in non-headless mode inside the virtual display
-npm start &
+# Launch Chrome in non-headless mode inside the virtual display. Only run in production
+if [ "$NODE_ENV" = "production" ]; then
+  npm start &
+fi
 
 # Wait for all background jobs to finish (keeps the container running)
 wait -n

@@ -43,4 +43,4 @@ ENTRYPOINT ["/sbin/tini", "-g", "--"]
 
 # Use a command that just keeps the container running indefinitely
 # The VNC/Puppeteer startup will be handled by a VS Code postCreateCommand
-CMD ["sleep", "infinity"]
+CMD ["./launch-vnc.sh"]
